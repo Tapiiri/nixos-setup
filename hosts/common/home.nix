@@ -15,7 +15,6 @@
     switchSpecialisation.enable = true;
     zellij.enable = true;
     moonlight.enable = true;
-    emoji.enable = true;
     claude-desktop.enable = true;
   };
 
