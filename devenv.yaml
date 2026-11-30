@@ -1,4 +1,10 @@
 inputs:
+  # Pinned to the release tag of the devenv CLI that flake.lock ships
+  # (`nix eval .#devenv.version`).  A newer CLI on older modules fails to
+  # evaluate (e.g. `dotenv.resolved` has no value); the weekly
+  # update-flake-lock workflow bumps this tag along with nixpkgs.
+  devenv:
+    url: github:cachix/devenv/v2.4.0?dir=src/modules
   git-hooks:
     url: github:cachix/git-hooks.nix
     inputs:

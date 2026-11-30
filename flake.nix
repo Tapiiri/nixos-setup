@@ -243,7 +243,8 @@
         default = scriptPackages.rebuild;
         # The devenv CLI that home/modules/devtools.nix installs locally,
         # pinned by this flake.lock.  CI runs `.#devenv` so it never drifts
-        # ahead of the local CLI (or of the modules pinned in devenv.lock).
+        # ahead of the local CLI.  devenv.yaml pins the modules to this
+        # version's release tag; keep the two in step.
         inherit (pkgs) devenv;
       });
 

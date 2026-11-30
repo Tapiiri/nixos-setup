@@ -50,16 +50,21 @@ jobs:
           remote=$(python3 scripts/remote-flake-inputs)
           echo "names=$remote" >> "$GITHUB_OUTPUT"
 
-      # Bump the devenv modules alongside the CLI that flake.lock pins, so the
-      # two move together in one PR.  Committed here because the next step
-      # opens the PR from HEAD (create-pull-request keeps local commits).
+      # Pin the devenv modules (devenv.yaml) to the release of the devenv CLI
+      # that the upcoming nixpkgs bump will ship, then relock with that CLI,
+      # so CLI and modules move together in one PR.  Committed here because
+      # the next step opens the PR from HEAD (create-pull-request keeps local
+      # commits).  check:all below re-verifies against the actual flake.lock.
       - name: Update devenv.lock
         run: |
-          nix run .#devenv -- update
-          if ! git diff --quiet -- devenv.lock; then
+          next=(--override-input nixpkgs github:nixos/nixpkgs/nixos-unstable)
+          version=$(nix eval --raw "${next[@]}" .#devenv.version)
+          sed -i -E "s|(github:cachix/devenv/)v[^?]+(\?dir=src/modules)|\1v${version}\2|" devenv.yaml
+          nix run "${next[@]}" .#devenv -- update
+          if ! git diff --quiet -- devenv.yaml devenv.lock; then
             git -c user.name="github-actions[bot]" \
                 -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-                commit -m "devenv.lock: Update" -- devenv.lock
+                commit -m "devenv.lock: Update to devenv v${version}" -- devenv.yaml devenv.lock
           fi
 
       - name: Update flake.lock
