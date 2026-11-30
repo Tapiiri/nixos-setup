@@ -3,6 +3,9 @@ inputs:
   # (`nix eval .#devenv.version`).  A newer CLI on older modules fails to
   # evaluate (e.g. `dotenv.resolved` has no value); the weekly
   # update-flake-lock workflow bumps this tag along with nixpkgs.
+  # The "devenv X is newer than devenv input (Y)" hint on shell entry is
+  # expected: a release tag's src/modules/latest-version still names the
+  # previous release.  `devenv update` won't clear it; don't unpin to fix it.
   devenv:
     url: github:cachix/devenv/v2.4.0?dir=src/modules
   git-hooks:
