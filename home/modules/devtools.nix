@@ -50,6 +50,7 @@ in {
       # Nix tooling used by VS Code (nix-ide expects these to exist).
       nil
       alejandra
+      opencode
       # Pinned Python + repo script tooling.
       py
       pyPkgs.ffmpeg-python
