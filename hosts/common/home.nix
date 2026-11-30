@@ -16,6 +16,7 @@
     zellij.enable = true;
     moonlight.enable = true;
     claude-desktop.enable = true;
+    affinity.enable = true;
   };
 
   # Home Manager module hub.
