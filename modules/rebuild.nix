@@ -1,6 +1,7 @@
 {
   lib,
   config,
+  pkgs,
   ...
 }: let
   cfg = config.my.rebuild;
@@ -25,10 +26,14 @@
   # glibc major.minor versions in a system closure. New GLIBC_x.y symbol
   # versions only appear on a minor bump, so patch releases (2.42-51 ->
   # 2.42-67) and same-version rebuilds cannot break PAM and are ignored.
+  #
+  # Tools are referenced by store path: activation runs with a PATH that has
+  # no sed or sort, and its ERR trap only logs, so a bare `sed` left both
+  # version lists empty and the warning silently never fired.
   glibcVersions = system: ''
     ${config.nix.package}/bin/nix-store -qR ${system} \
-      | sed -nE 's|^/nix/store/[a-z0-9]{32}-(glibc-[0-9]+\.[0-9]+)[0-9.]*(-[0-9]+)?$|\1|p' \
-      | sort -u
+      | ${pkgs.gnused}/bin/sed -nE 's|^/nix/store/[a-z0-9]{32}-(glibc-[0-9]+\.[0-9]+)[0-9.]*(-[0-9]+)?$|\1|p' \
+      | ${pkgs.coreutils}/bin/sort -u
   '';
 in {
   options.my.rebuild = {
