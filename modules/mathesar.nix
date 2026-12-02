@@ -58,7 +58,9 @@ in {
       description = ''
         OS users who get a same-named Postgres role that is a member of
         `mathesar`, so they can reach the data over the local socket with peer
-        auth (no password), e.g. from psql or a Postgres MCP server.
+        auth (no password), e.g. from psql or a Postgres MCP server. Their
+        sessions in the data databases default to the `mathesar` role, so
+        tables they create stay visible to Mathesar.
       '';
     };
 
@@ -100,7 +102,8 @@ in {
     };
 
     # Sets the role password from the env file, hands the databases to the
-    # role and grants it to the listed users. Idempotent; runs on every boot.
+    # role, grants it to the listed users and makes it their default role in
+    # the data databases. Idempotent; runs on every boot.
     systemd.services.mathesar-db-setup = {
       description = "Mathesar PostgreSQL role setup";
       requires = ["postgresql-setup.service"];
@@ -118,6 +121,7 @@ in {
         ALTER ROLE ${role} WITH PASSWORD :'pw';
         ${concatMapStrings (db: "ALTER DATABASE \"${db}\" OWNER TO ${role};\n") allDbs}
         ${concatMapStrings (user: "GRANT ${role} TO \"${user}\";\n") cfg.users}
+        ${concatMapStrings (user: concatMapStrings (db: "ALTER ROLE \"${user}\" IN DATABASE \"${db}\" SET role = '${role}';\n") cfg.databases) cfg.users}
         EOF
       '';
     };
