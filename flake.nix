@@ -79,6 +79,7 @@
           ./modules/tailscale.nix
           ./modules/rebuild.nix
           ./modules/esp32-dev.nix
+          ./modules/mathesar.nix
           ./modules/qemu-test-host.nix
           ./modules/efi-boot-order.nix
           inputs.home-manager.nixosModules.default
