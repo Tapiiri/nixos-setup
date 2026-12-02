@@ -45,7 +45,7 @@ in {
 
     databases = mkOption {
       type = types.listOf types.str;
-      default = ["business"];
+      default = [];
       description = ''
         Data databases to create, owned by the `mathesar` role. Connect them in
         Mathesar's UI using the socket host `${socketDir}`.

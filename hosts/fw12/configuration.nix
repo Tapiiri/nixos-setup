@@ -13,9 +13,10 @@
 
   environment.systemPackages = [pkgs.sonic-pi];
 
-  # Mathesar UI at http://127.0.0.1:8000 for personal business data.
+  # Mathesar UI at http://127.0.0.1:8000 for personal finances planning.
   my.mathesar = {
     enable = true;
+    databases = ["finances"];
     users = ["tapiiri"];
   };
 
