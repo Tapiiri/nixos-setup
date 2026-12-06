@@ -14,8 +14,8 @@
   "schemaStore": {
     "catalogUrl": "https://www.schemastore.org/api/json/catalog.json",
     "catalogVersion": 1,
-    "fetchedAt": "2026-11-29T06:08:30+00:00",
-    "schemaCount": 1442
+    "fetchedAt": "2026-12-06T06:09:26+00:00",
+    "schemaCount": 1453
   },
   "schemas": {
     "https://raw.githubusercontent.com/SchemaStore/schemastore/master/src/schemas/json/pyproject.json": {
