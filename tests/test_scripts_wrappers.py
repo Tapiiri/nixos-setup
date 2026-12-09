@@ -39,6 +39,10 @@ class TestScriptsWrappers(unittest.TestCase):
                 ["--help"],
             ),
             (
+                Path(__file__).resolve().parent.parent / "scripts" / "cachix-push-runtime",
+                ["--help"],
+            ),
+            (
                 Path(__file__).resolve().parent.parent
                 / "scripts"
                 / "ensure-password-manager-login",

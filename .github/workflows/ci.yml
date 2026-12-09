@@ -105,11 +105,12 @@ jobs:
         with:
           name: ${{ env.CACHIX_CACHE }}
           authToken: ${{ env.CACHIX_AUTH_TOKEN }}
-          # Skip build-only intermediates that nothing references at runtime.
-          # Each affinity prefix layer is a full copy of the Wine prefix
-          # (~1.2 GiB stored apiece), and together they pushed the cache past
-          # its 5 GiB quota, so LRU eviction dropped wine and forced rebuilds.
-          pushFilter: "(-affinity-prefix-layer-|-cursor-[^/]*-extracted$)"
+          # Pushing is done by the "Push runtime closure" step instead: the
+          # action pushes every built path (multi-GiB build-only intermediates
+          # such as the affinity prefix layers included) and whole closures,
+          # which blew the cache's 5 GiB quota and LRU eviction then dropped
+          # wine, forcing rebuilds.
+          skipPush: true
 
       - name: Evaluate every host configuration
         # base alone does not cover the real hosts: they import hardware,
@@ -128,3 +129,8 @@ jobs:
           nix build .#nixosConfigurations.base.config.system.build.toplevel \
             --print-build-logs \
             --accept-flake-config
+
+      - name: Push runtime closure to Cachix
+        # Leaves out large repackaged apps (VS Code, Cursor, Chrome, ...) and
+        # everything referencing them; see scripts_py/ci/cachix_push_runtime.py.
+        run: scripts/cachix-push-runtime --cache "$CACHIX_CACHE" ./result
