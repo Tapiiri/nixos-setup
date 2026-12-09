@@ -3,7 +3,30 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  # nixpkgs' llama.cpp (b10408 at the time of writing) predates Qwen4 support,
+  # which landed upstream in b12969. Pin a newer Vulkan build until nixpkgs
+  # catches up, then drop this override.
+  #
+  # `npmRoot` is overridden because upstream moved the web UI from tools/ui to
+  # a monorepo under ui/apps/chat, which the nixpkgs recipe doesn't know about.
+  llamaCppVulkan = pkgs.llama-cpp-vulkan.overrideAttrs (_old: {
+    version = "13098";
+    src = pkgs.fetchFromGitHub {
+      owner = "ggml-org";
+      repo = "llama.cpp";
+      tag = "b13098";
+      hash = "sha256-gGHYYTPuSYNwS0qtsl5Ma8LoUtFVhJ86uC+vld0pQu0=";
+      leaveDotGit = true;
+      postFetch = ''
+        git -C "$out" rev-parse --short HEAD > $out/COMMIT
+        find "$out" -name .git -print0 | xargs -0 rm -rf
+      '';
+    };
+    npmRoot = "ui/apps/chat";
+    npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+  });
+in {
   imports =
     [
       inputs.nixos-hardware.nixosModules.framework-16-7040-amd
@@ -50,7 +73,17 @@
   # which can drop NVMe transactions mid-flight.
   boot.kernelParams = ["thunderbolt.host_reset=0"];
 
-  environment.systemPackages = [pkgs.sbctl];
+  environment.systemPackages = [
+    pkgs.sbctl
+    # Local LLM inference (llama-server, llama-cli, llama-bench) on the RX 7700S
+    # via Vulkan/RADV. Large MoE models are run with expert tensors offloaded to
+    # system RAM (--n-cpu-moe), so RAM headroom matters.
+    llamaCppVulkan
+  ];
+
+  # The machine has no swap, so a model that overshoots RAM gets OOM-killed.
+  # Compressed RAM swap gives some slack and costs nothing when unused.
+  zramSwap.enable = true;
 
   # Disable USB autosuspend for the HYPER USB4 NVMe enclosure (339a:1701).
   # Linux's aggressive USB power management can suspend the enclosure mid-mount,
