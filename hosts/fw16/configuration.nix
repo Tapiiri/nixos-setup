@@ -4,9 +4,13 @@
   pkgs,
   ...
 }: let
-  # nixpkgs' llama.cpp (b10408 at the time of writing) predates Qwen4 support,
-  # which landed upstream in b12969. Pin a newer Vulkan build until nixpkgs
-  # catches up, then drop this override.
+  # nixpkgs' llama.cpp (0.7.0, upstream build 11669 at the time of writing)
+  # predates Qwen4 support, which landed upstream in b12969. Pin a newer Vulkan
+  # build until nixpkgs catches up, then drop this override.
+  #
+  # The recipe hardcodes buildNumber/buildCommit as informational strings, so
+  # `llama-server --version` keeps reporting "build 11669" even with this
+  # override; the binary is really built from the pinned source.
   #
   # `npmRoot` is overridden because upstream moved the web UI from tools/ui to
   # a monorepo under ui/apps/chat, which the nixpkgs recipe doesn't know about.
