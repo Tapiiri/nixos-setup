@@ -105,6 +105,11 @@ jobs:
         with:
           name: ${{ env.CACHIX_CACHE }}
           authToken: ${{ env.CACHIX_AUTH_TOKEN }}
+          # Skip build-only intermediates that nothing references at runtime.
+          # Each affinity prefix layer is a full copy of the Wine prefix
+          # (~1.2 GiB stored apiece), and together they pushed the cache past
+          # its 5 GiB quota, so LRU eviction dropped wine and forced rebuilds.
+          pushFilter: "(-affinity-prefix-layer-|-cursor-[^/]*-extracted$)"
 
       - name: Evaluate every host configuration
         # base alone does not cover the real hosts: they import hardware,
