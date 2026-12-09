@@ -10,7 +10,10 @@
   #
   # `npmRoot` is overridden because upstream moved the web UI from tools/ui to
   # a monorepo under ui/apps/chat, which the nixpkgs recipe doesn't know about.
-  llamaCppVulkan = pkgs.llama-cpp-vulkan.overrideAttrs (_old: {
+  #
+  # The extra disabledTests are newer Python tests for the HF->GGUF conversion
+  # scripts; they import torch, which the recipe's check env doesn't provide.
+  llamaCppVulkan = pkgs.llama-cpp-vulkan.overrideAttrs (old: {
     version = "13098";
     src = pkgs.fetchFromGitHub {
       owner = "ggml-org";
@@ -25,6 +28,12 @@
     };
     npmRoot = "ui/apps/chat";
     npmDepsHash = "sha256-ogXf1Ay3TnCLbkMcXVHdZhxL3PzJdlMT+RyXpcy/Qrw=";
+    disabledTests =
+      (old.disabledTests or [])
+      ++ [
+        "test-conversion-fp8"
+        "test-kv-cache-scales"
+      ];
   });
 in {
   imports =
