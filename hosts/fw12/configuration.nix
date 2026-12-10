@@ -21,8 +21,8 @@
     users = ["tapiiri"];
   };
 
-  # The finances data itself lives in Prisma Postgres (Free plan has no
-  # backups), so keep nightly dumps locally.
+  # The finances data itself lives in Neon (Free plan keeps only 6 hours
+  # of restore history), so keep nightly dumps locally.
   my.pgRemoteBackup.finances = {
     urlFile = "/home/tapiiri/.config/finances-db-url";
     user = "tapiiri";

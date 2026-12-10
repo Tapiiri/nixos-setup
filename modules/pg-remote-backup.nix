@@ -32,8 +32,9 @@ in {
           type = types.str;
           example = "/home/tapiiri/.config/finances-db-url";
           description = ''
-            File holding a `postgres://user:password@host:port/db?sslmode=...`
-            URL, readable by `user`.
+            File holding a `postgres://user:password@host[:port]/db[?params]`
+            URL, readable by `user`. Supported params: `sslmode`,
+            `channel_binding`.
           '';
         };
 
@@ -44,8 +45,8 @@ in {
 
         package = mkOption {
           type = types.package;
-          default = pkgs.postgresql_17;
-          defaultText = lib.literalExpression "pkgs.postgresql_17";
+          default = pkgs.postgresql_18;
+          defaultText = lib.literalExpression "pkgs.postgresql_18";
           description = "PostgreSQL client; pg_dump must be at least the server's major version.";
         };
 
@@ -77,14 +78,23 @@ in {
         script = ''
           set -euo pipefail
           url="$(cat ${lib.escapeShellArg db.urlFile})"
-          re='^postgres(ql)?://([^:]+):([^@]+)@([^:/]+):([0-9]+)/([^?]+)(\?sslmode=([a-z-]+))?$'
+          re='^postgres(ql)?://([^:]+):([^@]+)@([^:/?]+)(:([0-9]+))?/([^?]+)(\?(.*))?$'
           if [[ ! "$url" =~ $re ]]; then
             echo "Unrecognised connection URL format in ${db.urlFile}" >&2
             exit 1
           fi
           export PGUSER="''${BASH_REMATCH[2]}" PGPASSWORD="''${BASH_REMATCH[3]}"
-          export PGHOST="''${BASH_REMATCH[4]}" PGPORT="''${BASH_REMATCH[5]}"
-          export PGDATABASE="''${BASH_REMATCH[6]}" PGSSLMODE="''${BASH_REMATCH[8]:-require}"
+          export PGHOST="''${BASH_REMATCH[4]}" PGPORT="''${BASH_REMATCH[6]:-5432}"
+          export PGDATABASE="''${BASH_REMATCH[7]}" PGSSLMODE=require
+          IFS='&' read -ra params <<< "''${BASH_REMATCH[9]}"
+          for param in "''${params[@]}"; do
+            case "$param" in
+              sslmode=*) PGSSLMODE="''${param#*=}" ;;
+              channel_binding=*) export PGCHANNELBINDING="''${param#*=}" ;;
+              "") ;;
+              *) echo "Unsupported connection URL parameter: ''${param%%=*}" >&2; exit 1 ;;
+            esac
+          done
 
           out=${backupRoot}/${name}/${name}-$(date +%F).dump
           pg_dump --format=custom --no-owner --no-privileges --file="$out.tmp"
