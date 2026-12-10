@@ -1,6 +1,7 @@
 {pkgs, ...}: {
   imports = [
     ../common/system.nix
+    ../common/offeri-docker.nix
     ./hardware-configuration.nix
   ];
 
