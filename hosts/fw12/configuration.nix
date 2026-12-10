@@ -21,5 +21,12 @@
     users = ["tapiiri"];
   };
 
+  # The finances data itself lives in Prisma Postgres (Free plan has no
+  # backups), so keep nightly dumps locally.
+  my.pgRemoteBackup.finances = {
+    urlFile = "/home/tapiiri/.config/finances-db-url";
+    user = "tapiiri";
+  };
+
   system.stateVersion = "25.05";
 }
