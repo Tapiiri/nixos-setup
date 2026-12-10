@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Create a git commit in this repo with full awareness of the devenv hook chain. Verifies check:all is passing, stages files, commits, and handles any hook failures by diagnosing and fixing rather than bypassing.
+description: Create a git commit in this repo with full awareness of the devenv hook chain. Stages files, commits (the pre-commit hook runs the checks), and handles any hook failures by diagnosing and fixing rather than bypassing.
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
@@ -32,17 +32,9 @@ git diff
 git log --oneline -5
 ```
 
-## Step 3: Verify checks are passing
+Do not run `check:all` before committing — the pre-commit hook runs the checks itself.
 
-Before committing, the attestation caches must be fresh so the post-commit hook can write a CI attestation. If you haven't already run `/check`, run it now:
-
-```bash
-devenv tasks run -m all check:all
-```
-
-If `check:all` fails, fix the failures first (see `/check` skill). Do not commit broken code.
-
-## Step 4: Stage files
+## Step 3: Stage files
 
 Stage specific files rather than `git add -A` to avoid accidentally including sensitive files or unrelated changes:
 
@@ -55,9 +47,9 @@ Review what is staged before committing:
 git diff --staged
 ```
 
-## Step 5: Commit
+## Step 4: Commit
 
-Write a commit message that explains **why**, not just what. Follow the style of recent commits (seen in step 2). Use a HEREDOC to avoid shell quoting issues:
+Write a commit message that explains **why**, not just what. Follow the style of recent commits (seen in step 2). Use a HEREDOC to avoid shell quoting issues, and end the message with the current co-author attribution line:
 
 ```bash
 git commit -m "$(cat <<'EOF'
@@ -65,15 +57,15 @@ Short summary (imperative mood, ≤72 chars)
 
 Optional longer explanation if the change is non-obvious.
 
-Co-Authored-By: Claude Sonnet 4.6 <noreply@anthropic.com>
+Co-Authored-By: <current Claude model> <noreply@anthropic.com>
 EOF
 )"
 ```
 
-## Step 6: Handle hook failures
+## Step 5: Handle hook failures
 
 ### Pre-commit hook failures (cached checks)
-Pre-commit runs cached checks. If a check fails here but passed in step 3, something changed between check:all and now. Read the error, fix the issue, re-stage, and try again. Do **not** use `--no-verify`.
+Pre-commit runs the checks (cached where inputs are unchanged). If one fails, read the error, fix the issue, re-stage, and try again. Do **not** use `--no-verify`.
 
 ### Post-commit hook failures (`attest-ci-checks --verify-local`)
 The post-commit hook verifies that all attestation caches are fresh before writing a git-notes CI attestation.
@@ -85,7 +77,7 @@ The post-commit hook verifies that all attestation caches are fresh before writi
 ### Pre-push hook (`attest-ci-checks --push-only`)
 The pre-push hook pushes the git-notes attestation ref to origin (best-effort). Failure here is logged but never blocks the push.
 
-## Step 7: Confirm
+## Step 6: Confirm
 
 ```bash
 git log --oneline -3
