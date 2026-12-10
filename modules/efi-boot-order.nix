@@ -39,6 +39,20 @@ in {
         matches, BootOrder is left untouched.
       '';
     };
+
+    productName = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "Laptop 16 (AMD Ryzen 7040 Series)";
+      description = ''
+        Only touch BootOrder when booted on a machine whose DMI product name
+        (/sys/class/dmi/id/product_name) is exactly this string.
+
+        Needed when the same disk boots several machines: each has its own
+        NVRAM, and labels like "Linux Boot Manager" match unrelated entries on
+        the other machine. `null` applies everywhere.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
@@ -71,6 +85,14 @@ in {
         # calls instead of writing NVRAM. systemd units get no ambient
         # environment, so this is never set in production.
         efibootmgr=''${EFIBOOTMGR:-${lib.getExe' pkgs.efibootmgr "efibootmgr"}}
+        ${lib.optionalString (cfg.productName != null) ''
+
+          product=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+          if [ "$product" != ${escapeShellArg cfg.productName} ]; then
+            echo "running on '$product', not ${escapeShellArg cfg.productName}; leaving BootOrder alone"
+            exit 0
+          fi
+        ''}
 
         if ! listing=$("$efibootmgr" 2>&1); then
           echo "efibootmgr failed to read the boot entries:" >&2

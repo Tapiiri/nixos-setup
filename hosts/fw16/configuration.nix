@@ -43,6 +43,11 @@ in {
   imports =
     [
       inputs.nixos-hardware.nixosModules.framework-16-7040-amd
+      # The enclosure also boots the Framework 12 (Intel 13th gen). The two
+      # hardware modules compose: the fw12 one only adds Intel microcode, i915
+      # and pinctrl_tigerlake in the initrd, and the Intel VA-API drivers, all
+      # of which sit idle on the AMD machine (and vice versa for amdgpu).
+      inputs.nixos-hardware.nixosModules.framework-12-13th-gen-intel
       inputs.disko.nixosModules.disko
       inputs.lanzaboote.nixosModules.lanzaboote
       ../common/system.nix
@@ -79,6 +84,9 @@ in {
   my.efiBootOrder = {
     enable = true;
     preferMatching = ["Linux Boot Manager" "Corsair MP600 ELITE"];
+    # When the enclosure boots the fw12, "Linux Boot Manager" there is the
+    # fw12's own internal NixOS, so leave that machine's NVRAM alone.
+    productName = "Laptop 16 (AMD Ryzen 7040 Series)";
   };
 
   # Work around USB4/Thunderbolt PCIe tunneling I/O errors with the HYPER

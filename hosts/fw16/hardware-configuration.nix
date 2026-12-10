@@ -10,7 +10,9 @@
 
   boot.initrd.availableKernelModules = ["xhci_pci" "nvme" "uas" "usb_storage" "sd_mod"];
   boot.initrd.kernelModules = [];
-  boot.kernelModules = ["kvm-amd"];
+  # kvm-intel for when the enclosure boots the Framework 12; the module for
+  # the other vendor's CPU simply fails to bind.
+  boot.kernelModules = ["kvm-amd" "kvm-intel"];
   boot.extraModulePackages = [];
 
   swapDevices = [];
