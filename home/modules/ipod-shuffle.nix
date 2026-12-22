@@ -11,7 +11,7 @@ in {
 
   config = mkIf config.my.ipod-shuffle.enable {
     home.packages = [
-      (pkgs.callPackage (flakeRoot + "/pkgs/apps/ipod-shuffle-4g.nix") {})
+      (pkgs.callPackage (flakeRoot + "/pkgs/apps/ipod-shuffle-4g") {})
     ];
   };
 }

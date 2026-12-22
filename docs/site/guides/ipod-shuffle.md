@@ -10,13 +10,33 @@ that database from whatever is in the music folder.
 
 ## What is declarative
 
-`pkgs/apps/ipod-shuffle-4g.nix` packages the upstream script at a pinned
-commit, with `mutagen` (tag reading) and `pico2wave` (VoiceOver) available.
-`home/modules/ipod-shuffle.nix` exposes it as an opt-in option:
+`pkgs/apps/ipod-shuffle-4g/` packages the upstream script at a pinned
+commit, with `mutagen` for tag reading. `home/modules/ipod-shuffle.nix`
+exposes it as an opt-in option:
 
 ```nix
 my.ipod-shuffle.enable = true;
 ```
+
+## VoiceOver voice
+
+Spoken track and playlist names are generated with
+[Piper](https://github.com/OHF-Voice/piper1-gpl) using the Finnish
+`fi_FI-harri-medium` voice. `piper-tts.patch` adds Piper as the preferred
+engine; the voice model is pinned in the package.
+
+- One voice is used for everything, so English titles get Finnish
+  pronunciation.
+- "All songs" keeps the iPod's built-in English recording.
+- The spoken text is `title - artist` from the tags (filename as a
+  fallback). Albums whose title tag already contains the artist will have it
+  read twice.
+- To try another [Piper voice](https://huggingface.co/rhasspy/piper-voices),
+  point `IPOD_SHUFFLE_4G_PIPER_MODEL` at its `.onnx` file (with the matching
+  `.onnx.json` next to it).
+
+nixpkgs' `pico2wave` (picotts), which upstream prefers, produced garbled
+audio here and is not included.
 
 It is enabled for the personal profile (`hosts/common/home.nix`) only.
 
