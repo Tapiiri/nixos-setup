@@ -41,7 +41,6 @@ EXCLUDED_PACKAGES: tuple[str, ...] = (
     "slack",
     "vscode",
     "vscode-extension-anthropic-claude-code",
-    "vscode-extension-github-copilot",
     "vscode-extension-MS-python-vscode-pylance",
 )
 

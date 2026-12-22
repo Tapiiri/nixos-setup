@@ -22,7 +22,6 @@
   MarkdownPreviewEnhancedExt = pkgs.vscode-extensions.shd101wyy.markdown-preview-enhanced;
   GHActionsExt = pkgs.vscode-extensions.github.vscode-github-actions;
   GHPullRequestsExt = pkgs.vscode-extensions.github.vscode-pull-request-github;
-  CopilotExt = pkgs.vscode-extensions.github.copilot;
   ActionsExt = pkgs.vscode-extensions.github.vscode-github-actions;
 
   DirenvExt = pkgs.vscode-extensions.mkhl.direnv;
@@ -160,7 +159,6 @@
     # one misbehaving extension cannot hang or crash the others.
     "extensions.experimental.affinity" = {
       "anthropic.claude-code" = 1;
-      "github.copilot" = 2;
       "ms-python.vscode-pylance" = 3;
     };
 
@@ -232,7 +230,6 @@ in {
         MarkdownPreviewEnhancedExt
         GHActionsExt
         GHPullRequestsExt
-        CopilotExt
         ClaudeCodeExt
         PythonExt
         PylanceExt
