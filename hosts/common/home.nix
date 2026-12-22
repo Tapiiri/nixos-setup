@@ -17,6 +17,7 @@
     moonlight.enable = true;
     claude-desktop.enable = true;
     affinity.enable = true;
+    ipod-shuffle.enable = true;
   };
 
   # Home Manager module hub.

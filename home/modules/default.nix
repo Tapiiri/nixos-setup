@@ -35,5 +35,6 @@
     (flakeRoot + "/home/modules/claude-desktop.nix")
     (flakeRoot + "/home/modules/moonlight.nix")
     (flakeRoot + "/home/modules/emoji.nix")
+    (flakeRoot + "/home/modules/ipod-shuffle.nix")
   ];
 }
