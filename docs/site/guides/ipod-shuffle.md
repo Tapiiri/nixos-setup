@@ -27,8 +27,11 @@ It is enabled for the personal profile (`hosts/common/home.nix`) only.
 3. Rebuild the database:
 
     ```bash
-    ipod-shuffle-4g --track-voiceover --playlist-voiceover --auto-dir-playlists /run/media/$USER/IPOD
+    ipod-shuffle-4g --track-voiceover --playlist-voiceover /run/media/$USER/IPOD --auto-dir-playlists
     ```
+
+    Put the path *before* `--auto-dir-playlists` / `--auto-id3-playlists`:
+    both take an optional value and will otherwise swallow the path.
 
     - `--track-voiceover` / `--playlist-voiceover` generate spoken names for
       the VoiceOver button.
